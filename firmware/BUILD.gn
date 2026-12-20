@@ -1,0 +1,35 @@
+import("//drivers/adapter/khdf/liteos_m/hdf.gni")
+import("//device/rockchip/rk2206/sdk_liteos/board.gni")
+
+static_library("intelligent_classroom_security") {
+    sources = [
+        "src/main.c",
+        "src/bsp.c",
+        "src/protocol.c",
+        "src/mqtt_client.c",
+        "src/command.c",
+        "src/alarm_engine.c",
+        "src/mode_manager.c",
+        "src/display.c",
+        "src/lcd.c",
+    ]
+
+    include_dirs = [
+        "//utils/native/lite/include",
+        "include",
+        "//device/rockchip/rk2206/adapter/include",
+        "//device/rockchip/rk2206/sdk_liteos/board/include",
+        "//device/rockchip/hardware/lib/hal/inc",
+        "//device/rockchip/hardware/lib/CMSIS/Device/RK2206/Include/",
+        "//third_party/cJSON",
+        "//third_party/musl/porting/liteos_m/kernel/include",
+        "//third_party/paho_mqtt/MQTTPacket/src",
+        "//third_party/paho_mqtt/MQTTClient-C/src",
+        "//base/iot_hardware/peripheral/interfaces/kits",
+    ]
+
+    deps = [
+        "//device/rockchip/hardware:hardware",
+        "//kernel/liteos_m/kal/posix"
+    ]
+}

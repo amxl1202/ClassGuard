@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "ClassGuard entry module"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "ClassGuard 智能教室安防系统"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "ClassGuard"
+    }
+  ]
+}

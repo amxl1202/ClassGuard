@@ -1,0 +1,17 @@
+/node_modules
+/oh_modules
+/local.properties
+/.idea
+**/build
+/.hvigor
+.cxx
+/.clangd
+/.clang-format
+/.clang-tidy
+**/.test
+/.appanalyzer
+/.codegenie
+*.log
+
+# 本地 MQTT 联调凭据（只提交 LocalConfig.ets.example 模板）
+entry/src/main/ets/common/LocalConfig.ets

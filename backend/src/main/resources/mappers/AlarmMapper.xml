@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.classguard.mapper.AlarmMapper">
+
+    <!-- ==================== 头部约定注释（DB V0.3 §6.3 全局约定） ====================
+         1) 统一使用 #{} 预编译占位符，动态条件用 <if> 拼接，禁止 ${} 字符串拼接；
+         2) 时间范围统一闭区间 [from, to]，且可只传其一；
+         3) 排序统一 ORDER BY created_at DESC, id DESC；分页统一 LIMIT #{offset}, #{limit}。
+         数据来源：《数据库设计说明书（第8组）》V0.3（已冻结）§4.2/§6.3，
+         接口出处：《REST 接口文档 v1.1》。
+         注意（V0.3 修订要求）：API-05 查询列必须包含 alarm_id。 -->
+
+    <!-- API-05 告警分页查询（REST v1.1 / DB V0.3 §6.3）：
+         from/to 闭区间 [from, to] 可只传其一；status 筛选（0/1，不传=全部）；
+         查询列含 alarm_id（V0.3 修订要求） -->
+    <select id="selectPage" resultType="com.example.classguard.entity.Alarm">
+        SELECT id, alarm_id, classroom_id, device_id, alarm_type, level, detail,
+               action_taken, status, handled_by, handled_at, created_at
+        FROM alarms
+        <where>
+            <if test="from != null">
+                AND created_at &gt;= #{from}
+            </if>
+            <if test="to != null">
+                AND created_at &lt;= #{to}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY created_at DESC, id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- API-05 告警分页总数（REST v1.1 / DB V0.3 §6.3）：条件与 selectPage 完全一致 -->
+    <select id="selectCount" resultType="long">
+        SELECT COUNT(*)
+        FROM alarms
+        <where>
+            <if test="from != null">
+                AND created_at &gt;= #{from}
+            </if>
+            <if test="to != null">
+                AND created_at &lt;= #{to}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <!-- API-06 标记已处理·前置校验（REST v1.1 / DB V0.3 §6.3）：按主键查询，3001 判定 -->
+    <select id="selectById" resultType="com.example.classguard.entity.Alarm">
+        SELECT id, alarm_id, classroom_id, device_id, alarm_type, level, detail,
+               action_taken, status, handled_by, handled_at, created_at
+        FROM alarms
+        WHERE id = #{id}
+    </select>
+
+    <!-- MQTT alarm 消息去重查询（DB V0.5 / MQTT v1.2 §11）：
+         按 alarm_id 只在最近 windowSecond 秒内判重。
+         原因：设备端无 RTC、alarm_seq 仅存 RAM，重启后 alarm_id 会复用，
+         若按 alarm_id 全局判重，重启后的新告警会被误判为重复而丢弃 -->
+    <select id="selectRecentByAlarmId" resultType="com.example.classguard.entity.Alarm">
+        SELECT id, alarm_id, classroom_id, device_id, alarm_type, level, detail,
+               action_taken, status, handled_by, handled_at, created_at
+        FROM alarms
+        WHERE classroom_id = #{classroomId} AND device_id = #{deviceId}
+          AND alarm_id = #{alarmId}
+          AND created_at &gt;= DATE_SUB(NOW(), INTERVAL #{windowSecond} SECOND)
+        LIMIT 1
+    </select>
+
+    <!-- MQTT alarm 消息入库（REST v1.1 / DB V0.3 §6.3）：
+         status 与 created_at 走数据库默认值 0 / CURRENT_TIMESTAMP；
+         action_taken 为空时传 NULL -->
+    <insert id="insert">
+        INSERT INTO alarms (alarm_id, classroom_id, device_id, alarm_type, level, detail, action_taken)
+        VALUES (#{alarmId}, #{classroomId}, #{deviceId}, #{alarmType}, #{level}, #{detail}, #{actionTaken})
+    </insert>
+
+    <!-- API-06 标记已处理（REST v1.1 / DB V0.3 §6.3(4)）：
+         WHERE status=0 保证幂等（对已处理告警不重复更新，返回 0 行由业务层幂等处理） -->
+    <update id="markHandled">
+        UPDATE alarms
+        SET status = 1, handled_by = #{handledBy}, handled_at = NOW()
+        WHERE id = #{id} AND status = 0
+    </update>
+
+</mapper>

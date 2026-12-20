@@ -1,0 +1,5 @@
+# 可选：容器提供 MySQL、EMQX，本机 Java 运行后端。
+services:
+  mysql:
+    ports:
+      - "127.0.0.1:${CLASSGUARD_DB_PORT:-13306}:3306"
