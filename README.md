@@ -6,6 +6,13 @@ ClassGuard 面向校园教室安全管理，包含鸿蒙移动端、Java 后端�
 
 ![系统架构](assets/architecture/图2-1_系统总体架构示意.png)
 
+## 功能概览
+
+- 安防监测：人体红外、门磁、烟雾、设备在线状态与告警历史。
+- 远程控制：门禁、声光、通风和布撤防，支持指令回执及执行记录。
+- 用户管理：JWT 登录、角色权限和邀请码注册。
+- 无硬件演示：使用虚拟设备连接真实 EMQX 与 Java 后端，验证完整软件链路。
+
 ## 技术栈
 
 - 后端：Java 17、Spring Boot 3.0.2、MyBatis、MySQL 8、JUnit 5、Mockito、JWT、BCrypt。
@@ -48,7 +55,20 @@ python tools/run_demo.py full 45
 
 两个模拟器均使用 `c101/dev-01`，依次运行。`device` 展示烟雾和告警；`full` 通过 REST 下发指令、由虚拟设备返回 MQTT 回执并记录执行历史。
 
-Java 基础镜像下载受限时，可用本机 JAR 接入 Docker 中的 MySQL 和 EMQX。启用局域网真机访问、备用部署路径及数据库迁移详见 [部署指南](deploy/README.md)。
+### 本机 Java 备用启动方式
+
+如果 Java 基础镜像下载受限，已验证的备用方式为 Docker 运行 MySQL 和 EMQX，本机运行后端。需安装 JDK 17 或以上及 Maven。
+
+```powershell
+python deploy/prepare.py
+docker compose -f compose.yaml -f compose.native.yaml up -d mysql emqx
+cd backend
+mvn -B clean verify
+cd ..
+python deploy/run_backend.py
+```
+
+另开终端运行模拟器。局域网访问及数据库迁移详见 [部署指南](deploy/README.md)。
 
 ## 关键实现
 

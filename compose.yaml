@@ -30,7 +30,7 @@ services:
       - "${CLASSGUARD_BIND_ADDRESS:-127.0.0.1}:${CLASSGUARD_MQTT_PORT:-11883}:1883"
       - "${CLASSGUARD_BIND_ADDRESS:-127.0.0.1}:${CLASSGUARD_WS_PORT:-8083}:8083"
     healthcheck:
-      test: ["CMD", "/opt/emqx/bin/emqx", "ctl", "status"]
+      test: ["CMD", "/bin/bash", "-c", "true >/dev/tcp/127.0.0.1/1883 && true >/dev/tcp/127.0.0.1/8083"]
       interval: 5s
       timeout: 5s
       retries: 30
